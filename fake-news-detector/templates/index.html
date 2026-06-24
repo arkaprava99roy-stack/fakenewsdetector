@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detector | DistilBERT Transformer</title>
+    <!-- Google Fonts: Outfit (headings) and Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link to custom vanilla CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background Decorative Orbs -->
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fa-solid fa-brain-circuit brain-icon"></i>
+                <span class="logo-text">Verifier<span class="highlight">AI</span></span>
+            </div>
+            <div class="badge">
+                <span class="badge-dot"></span>
+                Transformer Model Live
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- App Banner/Title -->
+            <section class="hero-section">
+                <h1 class="title">🔍 Fake News Detector</h1>
+                <p class="subtitle">A state-of-the-art Transformer-based Deep Learning web application to verify news article authenticity in real-time.</p>
+            </section>
+
+            <!-- Error Banner (Shown if model not trained) -->
+            <div id="setup-warning" class="setup-warning-card hidden">
+                <div class="warning-icon-box">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="warning-details">
+                    <h3>Model Setup Required</h3>
+                    <p>It looks like the model weights have not been trained yet. To activate the detector, run the following commands in your workspace terminal:</p>
+                    <div class="code-steps">
+                        <code>python prepare_data.py</code>
+                        <code>python train.py</code>
+                    </div>
+                    <p class="warning-tip"><i class="fa-solid fa-lightbulb"></i> Tip: Run <code>python generate_mock_data.py</code> first to generate mock files for quick local training.</p>
+                </div>
+            </div>
+
+            <!-- Workspace Grid (Form and Results) -->
+            <div class="workspace-grid">
+                <!-- Text Area Panel -->
+                <div class="panel input-panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-align-left icon-spacer"></i> Article Text</h3>
+                        <span id="word-count" class="word-counter">0 words</span>
+                    </div>
+                    <div class="panel-body" style="position: relative;">
+                        <textarea id="article-input" placeholder="Paste the full body text of the news article here (minimum 10 words)..."></textarea>
+                        <div id="scan-line" class="scan-line-overlay"></div>
+                    </div>
+                    <div class="panel-footer">
+                        <button id="clear-btn" class="secondary-btn"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                        <button id="analyze-btn" class="primary-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Verify Article</button>
+                    </div>
+                </div>
+
+                <!-- Analysis Result Panel -->
+                <div class="panel result-panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-chart-bar icon-spacer"></i> Analysis Results</h3>
+                    </div>
+                    <div class="panel-body result-container">
+                        <!-- Placeholder State -->
+                        <div id="state-placeholder" class="result-state active">
+                            <i class="fa-solid fa-fingerprint placeholder-icon"></i>
+                            <p class="state-title">Ready for Verification</p>
+                            <p class="state-desc">Input a news article in the editor and click "Verify Article" to perform deep learning semantic analysis.</p>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="state-loading" class="result-state">
+                            <div class="pulse-ring">
+                                <i class="fa-solid fa-brain pulsing-brain"></i>
+                            </div>
+                            <p class="state-title">Analyzing News Text</p>
+                            <p class="state-desc">DistilBERT is tokenizing text layers and mapping context vectors...</p>
+                        </div>
+
+                        <!-- Error State -->
+                        <div id="state-error" class="result-state">
+                            <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                            <p class="state-title">Analysis Failed</p>
+                            <p id="error-message" class="state-desc">An error occurred.</p>
+                        </div>
+
+                        <!-- Success / Result State -->
+                        <div id="state-success" class="result-state">
+                            <!-- Card wrapper which changes class dynamically to real-card or fake-card -->
+                            <div id="result-card" class="result-card">
+                                <div class="card-top">
+                                    <div id="result-icon-box" class="icon-box">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                    <div>
+                                        <h2 id="result-label">REAL NEWS</h2>
+                                        <p id="result-confidence-text">98.6% Confidence</p>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <p id="result-description">Our deep learning model analyzed the linguistic features and verified this article as genuine and factual.</p>
+                                </div>
+                            </div>
+
+                            <!-- Confidence Bars -->
+                            <div class="metrics-breakdown">
+                                <h4>Classification Probabilities</h4>
+                                <div class="prob-group">
+                                    <div class="prob-labels">
+                                        <span>Genuine News</span>
+                                        <span id="prob-real-value">0%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div id="prob-real-bar" class="progress-bar real-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="prob-group">
+                                    <div class="prob-labels">
+                                        <span>Misleading / Fabricated</span>
+                                        <span id="prob-fake-value">0%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div id="prob-fake-bar" class="progress-bar fake-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Performance Metrics Dashboard -->
+            <section class="dashboard-section">
+                <div class="section-title-wrapper">
+                    <h2><i class="fa-solid fa-sliders icon-spacer"></i> Model Dashboard</h2>
+                    <p>Performance metrics and parameters generated during the training phase on the evaluation set.</p>
+                </div>
+                
+                <div class="metrics-grid">
+                    <!-- Accuracy Card -->
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fa-solid fa-bullseye"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Testing Accuracy</span>
+                            <h3 id="meta-accuracy" class="metric-value">--</h3>
+                        </div>
+                    </div>
+
+                    <!-- F1 Score Card -->
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">F1-Score</span>
+                            <h3 id="meta-f1" class="metric-value">--</h3>
+                        </div>
+                    </div>
+
+                    <!-- Model Type Card -->
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fa-solid fa-server"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Model Architecture</span>
+                            <h3 id="meta-model-type" class="metric-value">--</h3>
+                        </div>
+                    </div>
+
+                    <!-- Datasets Card -->
+                    <div class="metric-card span-two-cols">
+                        <div class="metric-icon"><i class="fa-solid fa-database"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Datasets (Train / Test)</span>
+                            <h3 id="meta-datasets" class="metric-value">--</h3>
+                        </div>
+                    </div>
+
+                    <!-- Samples Card -->
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fa-solid fa-list-check"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Training Size</span>
+                            <h3 id="meta-samples" class="metric-value">--</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Model Architecture: Fine-tuned DistilBERT Transformer | Training Set: WELFake (78K Articles) | Testing Set: ISOT Dataset (44K Articles)</p>
+            <p class="copyright">&copy; 2026 VerifierAI Project. College Hackathon Submission.</p>
+        </footer>
+    </div>
+
+    <!-- Script imports -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
